@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Songs - Karaoke</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="search-body">
+    <div class="search-container">
+        <div class="search-header">
+            <h1>🎵 Search Songs</h1>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Search for songs..." autocomplete="off">
+            <button id="search-btn" class="search-button">Search</button>
+        </div>
+        
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Searching...</p>
+        </div>
+        
+        <div id="results" class="results-grid"></div>
+        
+        <div id="message" class="message"></div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+</body>
+</html>
