@@ -19,8 +19,19 @@ def register_routes(app):
         """Render the home page."""
         # Get local IP and generate QR code URL
         import socket
-        hostname = socket.gethostname()
-        local_ip = socket.gethostbyname(hostname)
+        
+        # Try to get the actual local network IP
+        try:
+            # Create a socket connection to determine local IP
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(("8.8.8.8", 80))
+            local_ip = s.getsockname()[0]
+            s.close()
+        except Exception:
+            # Fallback to hostname method
+            hostname = socket.gethostname()
+            local_ip = socket.gethostbyname(hostname)
+        
         search_url = f"http://{local_ip}:28080/search"
         
         return render_template('home.html', search_url=search_url)
@@ -58,12 +69,21 @@ def register_routes(app):
             existing_song = Song.find_by_youtube_id(youtube_id)
             
             if existing_song:
+                # Check if queue was empty or exhausted before adding
+                queue_data = song_queue.get_all()
+                was_empty_or_exhausted = (len(queue_data['songs']) == 0 or 
+                                         queue_data['current_index'] == -1)
+                
                 # Add to queue directly
                 song_queue.add(existing_song['id'])
                 logger.info(f"Added existing song to queue: {existing_song['title']}")
                 
                 # Broadcast queue update
                 socketio_instance.emit('queue_updated', song_queue.get_all())
+                
+                # Auto-play if queue was empty or exhausted
+                if was_empty_or_exhausted:
+                    socketio_instance.emit('now_playing', existing_song)
                 
                 return jsonify({
                     'success': True,
@@ -93,8 +113,10 @@ def register_routes(app):
                                 metadata=metadata
                             )
                             
-                            # Check if queue was empty before adding
-                            was_empty = song_queue.is_empty()
+                            # Check if queue was empty or exhausted before adding
+                            queue_data = song_queue.get_all()
+                            was_empty_or_exhausted = (len(queue_data['songs']) == 0 or 
+                                                     queue_data['current_index'] == -1)
                             
                             # Add to queue
                             song_queue.add(song_id)
@@ -106,8 +128,8 @@ def register_routes(app):
                                 'title': metadata['title']
                             })
                             
-                            # Auto-play only if queue was empty (first song)
-                            if was_empty:
+                            # Auto-play if queue was empty or exhausted (no current song playing)
+                            if was_empty_or_exhausted:
                                 song = Song.get_by_id(song_id)
                                 socketio_instance.emit('now_playing', song)
                             

@@ -14,10 +14,13 @@ A modern web-based karaoke application that allows users to search YouTube video
 
 ## Prerequisites
 
-- Python 3.11 or higher
-- uv (Python package manager) - [Download here](https://docs.astral.sh/uv/getting-started/installation/)
+- uv (Python package manager)
+  - winget install --id=astral-sh.uv  -e
 - Windows OS (configured for Edge browser auto-launch)
-
+- Git
+  - winget install --id Git.Git -e --source winget
+- ffmpeg
+  - winget install ffmpeg
 ## Installation
 
 1. Clone the repository:

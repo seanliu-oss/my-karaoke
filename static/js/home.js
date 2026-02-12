@@ -138,6 +138,10 @@ document.getElementById('btn-previous').addEventListener('click', async () => {
 });
 
 document.getElementById('btn-play-pause').addEventListener('click', () => {
+    // Don't allow play/pause when queue is exhausted
+    if (currentQueue.current_index === -1) {
+        return;
+    }
     if (videoPlayer.paused) {
         videoPlayer.play();
     } else {

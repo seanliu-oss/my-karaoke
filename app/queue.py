@@ -16,10 +16,13 @@ class Queue:
     def add(self, song_id):
         """Add a song to the queue."""
         with self.lock:
+            was_exhausted = self.current_index == -1 and len(self.songs) > 0
             self.songs.append(song_id)
             logger.info(f"Added song {song_id} to queue. Queue length: {len(self.songs)}")
             if self.current_index == -1 and len(self.songs) == 1:
                 self.current_index = 0
+            elif was_exhausted:
+                self.current_index = len(self.songs) - 1
             return len(self.songs) - 1
     
     def remove(self, index):
@@ -38,6 +41,8 @@ class Queue:
     def next(self):
         """Move to the next song in queue."""
         with self.lock:
+            if self.current_index == -1:
+                return None
             if self.current_index < len(self.songs) - 1:
                 self.current_index += 1
                 return self.get_current()

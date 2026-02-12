@@ -47,10 +47,10 @@
         </div>
     </div>
     
-    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
     <script>
-        // Pass search URL to JavaScript
+        // Pass search URL to JavaScript (must be before home.js loads)
         window.SEARCH_URL = "{{ search_url }}";
     </script>
+    <script src="{{ url_for('static', filename='js/home.js') }}"></script>
 </body>
 </html>
